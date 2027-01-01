@@ -1,5 +1,5 @@
 // Çevrimdışı çalışma: dosyalar bir kez saklanır, sonra internetsiz açılır. PDF okuyucu ilk PDF'te iner, kendi önbelleğinde durur: yeni yayın onu yeniden indirtmez. Kişinin verisi buradan geçmez.
-const AD = 'para-ca9ba794a07f', OKUYUCU = 'pdf-6.5.438-1', DOSYA = ['./', 'manifest.webmanifest', 'simge-180.png', 'simge-192.png', 'simge-512.png']
+const AD = 'para-dd92e9fa2918', OKUYUCU = 'pdf-6.5.438-1', DOSYA = ['./', 'manifest.webmanifest', 'simge-180.png', 'simge-192.png', 'simge-512.png']
 addEventListener('install', e => e.waitUntil(caches.open(AD).then(c => c.addAll(DOSYA.map(u => new Request(u, { cache: 'reload' })))).then(() => skipWaiting())))
 addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => /^(para|pdf)-/.test(k) && k !== AD && k !== OKUYUCU).map(k => caches.delete(k)))).then(() => clients.claim())))
 addEventListener('fetch', e => { if (e.request.method === 'GET' && new URL(e.request.url).origin === location.origin) e.respondWith(caches.match(e.request.mode === 'navigate' ? './' : e.request, { ignoreSearch: true }).then(r => r ?? fetch(e.request).then(y => { if (y.ok && new URL(e.request.url).pathname.includes('/pdf/')) { const k = y.clone(); e.waitUntil(caches.open(OKUYUCU).then(c => c.put(e.request.url, k))) } return y }))) })
